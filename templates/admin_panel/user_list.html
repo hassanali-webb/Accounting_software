@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}User Management | Account Manager ERP{% endblock %}
+{% block breadcrumbs %}User Management{% endblock %}
+
+{% block content %}
+<div class="user-management-container">
+    <!-- Header with Search -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 style="margin: 0; color: var(--text-primary);">User Management</h2>
+        <div style="display: flex; gap: 12px;">
+            <form method="get" action="{% url 'admin_user_list' %}" style="display: flex; gap: 8px;">
+                <input type="text" name="q" placeholder="Search username, email..." value="{{ query }}" style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar-bg); color: white; width: 240px;">
+                <button type="submit" style="padding: 10px 20px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); cursor: pointer; font-weight: 500;">Search</button>
+            </form>
+            <a href="{% url 'admin_user_create' %}" style="padding: 10px 24px; background: var(--primary); color: white; border: none; border-radius: 8px; text-decoration: none; font-weight: 600;">+ New User</a>
+        </div>
+    </div>
+
+    <!-- User Table -->
+    <div class="metric-card" style="padding: 0; overflow: hidden; border-radius: 12px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Username</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Email</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Status</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Subscription</th>
+                    <th style="padding: 16px 24px; text-align: right; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;" onmouseover="this.style.background='rgba(59, 130, 246, 0.03)'" onmouseout="this.style.background='transparent'">
+                    <td style="padding: 16px 24px;">
+                        <div style="font-weight: 600; font-size: 15px; color: var(--text-primary);">{{ user.username }}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">Joined {{ user.date_joined|date:"M d, Y" }}</div>
+                    </td>
+                    <td style="padding: 16px 24px; font-size: 14px; color: var(--text-secondary);">{{ user.email }}</td>
+                    <td style="padding: 16px 24px;">
+                        {% if user.is_active %}
+                        <span style="padding: 4px 10px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid rgba(16, 185, 129, 0.2);">Active</span>
+                        {% else %}
+                        <span style="padding: 4px 10px; background: rgba(239, 68, 68, 0.1); color: var(--danger); border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid rgba(239, 68, 68, 0.2);">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 16px 24px;">
+                        {% if user.subscription_end %}
+                        <div style="font-size: 13px; color: {% if user.subscription_end < timezone.now %}var(--danger){% else %}var(--text-primary){% endif %};">
+                            {{ user.subscription_end|date:"M d, Y" }}
+                        </div>
+                        {% else %}
+                        <div style="font-size: 13px; color: var(--text-secondary);">Lifetime / Free</div>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 16px 24px; text-align: right;">
+                        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                            <a href="{% url 'admin_manage_permissions' user.pk %}" title="Permissions" style="padding: 6px; background: rgba(59, 130, 246, 0.1); border-radius: 6px; text-decoration: none; color: var(--primary); font-size: 18px;">🛡️</a>
+                            <a href="{% url 'admin_user_edit' user.pk %}" title="Edit" style="padding: 6px; background: rgba(59, 130, 246, 0.1); border-radius: 6px; text-decoration: none; color: var(--primary); font-size: 18px;">✏️</a>
+                            <form action="{% url 'admin_user_delete' user.pk %}" method="get" style="display: inline;">
+                                <button type="submit" title="Delete" style="padding: 6px; background: rgba(239, 68, 68, 0.1); border-radius: 6px; border: none; color: var(--danger); cursor: pointer; font-size: 18px;">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 60px; text-align: center; color: var(--text-secondary);">
+                        <div style="font-size: 40px; margin-bottom: 20px;">🔍</div>
+                        No users found fitting that search.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

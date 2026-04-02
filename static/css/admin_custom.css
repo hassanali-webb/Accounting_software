@@ -1,0 +1,110 @@
+/* Custom Django Admin Skin for Account Manager ERP */
+
+:root {
+    --bg-color: #0b0f19;
+    --primary: #3b82f6;
+    --primary-bg: #1f2937;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border: rgba(255, 255, 255, 0.1);
+    --header-bg: #111827;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+}
+
+#header {
+    background: var(--header-bg);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 40px;
+}
+
+#header a:link, #header a:visited {
+    color: var(--primary);
+}
+
+#branding h1 {
+    color: var(--text-primary);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#branding h1:after {
+    content: " ACCOUNT MANAGER";
+    color: var(--primary);
+}
+
+/* Hide default Django branding if needed */
+#branding h1 a {
+    display: none;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: var(--primary-bg);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+}
+
+div.breadcrumbs {
+    background: #111827;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+div.breadcrumbs a {
+    color: var(--primary);
+}
+
+.module {
+    background: var(--primary-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+table {
+    background: transparent;
+}
+
+thead th {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--text-secondary) !important;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+#content-main {
+    padding: 40px;
+}
+
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=tel], textarea, select {
+    background: #111827;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: var(--primary) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 10px 20px !important;
+    font-weight: 600 !important;
+}
+
+/* Dark mode overrides for Django 4.0+ default theme */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --body-bg: #0b0f19;
+        --header-bg: #111827;
+        --breadcrumbs-bg: #111827;
+    }
+}

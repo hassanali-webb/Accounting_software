@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Manage Permissions - {{ target_user.username }} | Account Manager ERP{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_user_list' %}" style="color: var(--text-secondary); text-decoration: none;">Users</a> / Permissions: {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto;">
+    <div class="metric-card" style="padding: 40px; border-radius: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
+            <div>
+                <h2 style="margin-top: 0; margin-bottom: 8px; color: var(--text-primary);">Feature Access Control</h2>
+                <p style="color: var(--text-secondary); margin: 0;">Grant or revoke specific module access for <strong>{{ target_user.username }}</strong>.</p>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">User Account</span>
+                <div style="font-weight: 600; font-size: 16px; color: var(--primary);">{{ target_user.email|default:target_user.username }}</div>
+            </div>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px;">
+                <!-- Accounting Permissions -->
+                <div style="background: rgba(30, 41, 59, 0.4); padding: 24px; border-radius: 12px; border: 1px solid var(--border);">
+                    <h3 style="margin-top: 0; color: var(--primary); font-size: 15px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <span>📊</span> Accounting Module
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for perm in permissions %}
+                            {% if perm.content_type.app_label == 'accounting' %}
+                            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 4px 0;">
+                                <input type="checkbox" name="permissions" value="{{ perm.id }}" {% if perm.id in user_perms %}checked{% endif %} style="width: 18px; height: 18px; cursor: pointer;">
+                                <span style="font-size: 14px; color: var(--text-primary);">{{ perm.name }}</span>
+                            </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Inventory Permissions -->
+                <div style="background: rgba(30, 41, 59, 0.4); padding: 24px; border-radius: 12px; border: 1px solid var(--border);">
+                    <h3 style="margin-top: 0; color: var(--success); font-size: 15px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <span>📦</span> Inventory Module
+                    </h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for perm in permissions %}
+                            {% if perm.content_type.app_label == 'inventory' %}
+                            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 4px 0;">
+                                <input type="checkbox" name="permissions" value="{{ perm.id }}" {% if perm.id in user_perms %}checked{% endif %} style="width: 18px; height: 18px; cursor: pointer;">
+                                <span style="font-size: 14px; color: var(--text-primary);">{{ perm.name }}</span>
+                            </label>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" style="flex: 2; padding: 14px; background: var(--primary); border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; font-size: 15px;">
+                    Update Permissions
+                </button>
+                <a href="{% url 'admin_user_list' %}" style="flex: 1; padding: 14px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-decoration: none; text-align: center; font-weight: 600; font-size: 15px;">
+                    Back to Users
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

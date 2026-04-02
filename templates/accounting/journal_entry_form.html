@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}New Journal Entry{% endblock %}
+{% block breadcrumbs %}New Journal Entry{% endblock %}
+
+{% block content %}
+<div class="card" style="background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 30px;">
+    <h2 style="margin-top: 0; margin-bottom: 20px; font-weight: 600;">Record Transaction</h2>
+    
+    {% if form.non_field_errors %}
+    <div style="background: rgba(239, 68, 68, 0.1); color: var(--danger); padding: 15px; border-radius: 8px; border: 1px solid var(--danger); margin-bottom: 20px;">
+        {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <form method="post" id="journalEntryForm">
+        {% csrf_token %}
+        <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; text-transform: uppercase;">Date</label>
+                {{ form.date }}
+            </div>
+            <div style="flex: 2;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; text-transform: uppercase;">Description</label>
+                {{ form.description }}
+            </div>
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; text-transform: uppercase;">Reference #</label>
+                {{ form.reference }}
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 15px; font-size: 16px; color: var(--text-secondary);">Entry Lines</h3>
+        {{ formset.management_form }}
+        
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 30px;" id="linesTable">
+            <thead>
+                <tr style="text-align: left;">
+                    <th style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-weight: 500;">Account</th>
+                    <th style="padding: 12px; border-bottom: 1px solid var(--border); width: 200px; color: var(--text-secondary); font-weight: 500;">Debit</th>
+                    <th style="padding: 12px; border-bottom: 1px solid var(--border); width: 200px; color: var(--text-secondary); font-weight: 500;">Credit</th>
+                    <th style="padding: 12px; border-bottom: 1px solid var(--border); width: 80px; color: var(--text-secondary); font-weight: 500; text-align: center;">DEL</th>
+                </tr>
+            </thead>
+            <tbody id="linesBody">
+                {% for line_form in formset %}
+                <tr class="line-row">
+                    <td style="padding: 10px 10px 10px 0;">{{ line_form.account }} {{ line_form.id }}</td>
+                    <td style="padding: 10px;">{{ line_form.debit }}</td>
+                    <td style="padding: 10px;">{{ line_form.credit }}</td>
+                    <td style="padding: 10px; text-align: center;">{% if formset.can_delete %}{{ line_form.DELETE }}{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td style="padding: 15px 10px 15px 0; text-align: right; font-weight: 600; color: var(--text-secondary);">Totals:</td>
+                    <td style="padding: 15px 10px; font-weight: 700; font-size: 18px; color: var(--text-primary);" id="totalDebit">0.00</td>
+                    <td style="padding: 15px 10px; font-weight: 700; font-size: 18px; color: var(--text-primary);" id="totalCredit">0.00</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <button type="submit" id="submitBtn" style="background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: opacity 0.2s;" disabled>Save Journal Entry</button>
+            <span id="validationMsg" style="color: var(--danger); font-size: 14px; font-weight: 500;">❌ Debits and Credits must balance to save.</span>
+            <span id="successMsg" style="color: var(--success); font-size: 14px; font-weight: 500; display: none;">✅ Balanced. Ready to save!</span>
+        </div>
+    </form>
+</div>
+
+<script>
+    function calculateTotals() {
+        let totalDebit = 0;
+        let totalCredit = 0;
+        
+        document.querySelectorAll('.debit-input').forEach(input => {
+            if(input.value) totalDebit += parseFloat(input.value);
+        });
+        
+        document.querySelectorAll('.credit-input').forEach(input => {
+            if(input.value) totalCredit += parseFloat(input.value);
+        });
+        
+        document.getElementById('totalDebit').textContent = totalDebit.toFixed(2);
+        document.getElementById('totalCredit').textContent = totalCredit.toFixed(2);
+        
+        const btn = document.getElementById('submitBtn');
+        const err = document.getElementById('validationMsg');
+        const suc = document.getElementById('successMsg');
+        
+        if (totalDebit > 0 && totalDebit === totalCredit) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            err.style.display = 'none';
+            suc.style.display = 'inline';
+        } else {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            err.style.display = 'inline';
+            suc.style.display = 'none';
+        }
+    }
+
+    document.querySelectorAll('.debit-input, .credit-input').forEach(input => {
+        input.addEventListener('input', calculateTotals);
+    });
+    
+    // Initial check
+    calculateTotals();
+</script>
+
+<style>
+    input[type="text"], input[type="date"], input[type="number"], select {
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid var(--border);
+        color: var(--text-primary);
+        padding: 10px 14px;
+        border-radius: 8px;
+        width: 100%;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+</style>
+{% endblock %}

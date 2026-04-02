@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 text-white mb-2">Data Management</h1>
+            <p class="text-white-50">Manage your business data, backups, and system state.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Export Section -->
+        <div class="col-md-4">
+            <div class="card h-100 bg-dark border-secondary shadow-lg">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-cloud-download text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="card-title text-white h4 mb-3">Backup Data</h3>
+                    <p class="card-text text-white-50 mb-4">
+                        Download a complete copy of your business data (Products, Invoices, Accounts, etc.) in JSON format.
+                    </p>
+                    <a href="{% url 'export_user_data' %}" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-download me-2"></i>Download Backup
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Section -->
+        <div class="col-md-4">
+            <div class="card h-100 bg-dark border-secondary shadow-lg">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-cloud-upload text-success" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="card-title text-white h4 mb-3">Restore Data</h3>
+                    <p class="card-text text-white-50 mb-4">
+                        Restore your business data from a previously downloaded backup file. 
+                        <strong>Warning: This will overwrite your current data.</strong>
+                    </p>
+                    <form action="{% url 'import_user_data' %}" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="file" name="backup_file" class="form-control bg-dark border-secondary text-white" accept=".json" required>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-upload me-2"></i>Restore Backup
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Section -->
+        <div class="col-md-4">
+            <div class="card h-100 bg-dark border-danger shadow-lg">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-trash-fill text-danger" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="card-title text-white h4 mb-3">Reset Data</h3>
+                    <p class="card-text text-white-50 mb-4">
+                        Wipe all your transactions, products, and financial records. 
+                        Safe starting point for a new business period.
+                    </p>
+                    <button type="button" class="btn btn-outline-danger btn-lg w-100" data-bs-toggle="modal" data-bs-target="#resetModal">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Reset System
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal fade" id="resetModal" tabindex="-1" aria-labelledby="resetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-danger">
+            <div class="modal-header border-danger">
+                <h5 class="modal-title text-danger" id="resetModalLabel">Confirm Data Reset</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you absolutely sure you want to reset your data? This action:</p>
+                <ul>
+                    <li>Deletes all Products and Categories</li>
+                    <li>Deletes all Contacts and Transactions</li>
+                    <li>Wipes all Accounting Ledger entries</li>
+                    <li>Resets your Account balances to zero</li>
+                </ul>
+                <p class="fw-bold text-danger">This cannot be undone unless you have a backup.</p>
+            </div>
+            <div class="modal-footer border-danger">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'reset_user_data' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4">Yes, Reset Everything</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

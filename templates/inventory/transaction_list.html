@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block breadcrumbs %}Transactions{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h2 style="margin: 0; color: var(--text-primary);">Transactions Log</h2>
+            <p style="margin: 5px 0 0; color: var(--text-secondary);">Historical log of all sales and purchases</p>
+        </div>
+        {% if perms.inventory.add_transaction %}
+        <a href="{% url 'create_transaction' %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">+ New Transaction</a>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive" style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: hidden;">
+        <table class="report-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: rgba(30, 41, 59, 0.5); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">ID</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Date</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Type</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Contact (Vendor/Customer)</th>
+                    <th style="padding: 15px; text-align: right; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Total Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                    <td style="padding: 15px; color: var(--primary); font-weight: 600;">TXN-{{ transaction.id }}</td>
+                    <td style="padding: 15px; color: var(--text-primary);">{{ transaction.date }}</td>
+                    <td style="padding: 15px;">
+                        <span style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; 
+                            {% if transaction.type == 'SALE' %}background: rgba(16, 185, 129, 0.1); color: var(--success);{% else %}background: rgba(59, 130, 246, 0.1); color: var(--primary);{% endif %}">
+                            {{ transaction.get_type_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 15px; color: var(--text-secondary);">{{ transaction.contact.name }}</td>
+                    <td style="padding: 15px; text-align: right;">
+                        <span style="color: var(--text-primary); font-family: monospace; font-size: 15px; margin-right: 15px;">${{ transaction.total_amount }}</span>
+                        <a href="{% url 'transaction_detail' transaction.pk %}" style="color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 600;">View Details →</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 30px; text-align: center; color: var(--text-secondary);">No transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }} #{{ transaction.id }} | Lucrum ERP{% endblock %}
+{% block breadcrumbs %}Transactions / Detail{% endblock %}
+
+{% block content %}
+<div class="invoice-container">
+    <!-- Branding Watermark Layer -->
+    {% if user.logo %}
+    <div class="invoice-watermark" style="background-image: url('{{ user.logo.url }}');"></div>
+    {% endif %}
+
+    <div class="invoice-card">
+        <!-- Header -->
+        <div class="invoice-header">
+            <div class="business-info">
+                {% if user.logo %}
+                    <img src="{{ user.logo.url }}" class="invoice-logo">
+                {% endif %}
+                <div class="business-details">
+                    <h2 style="margin: 0; color: var(--primary);">{{ user.username|upper }}</h2>
+                    <p style="white-space: pre-line; margin: 5px 0;">{{ user.business_details }}</p>
+                </div>
+            </div>
+            <div class="invoice-meta">
+                <h1 style="margin: 0; font-size: 32px; letter-spacing: -1px;">{{ transaction.get_type_display|upper }}</h1>
+                <p><strong>No:</strong> #{{ transaction.id }}</p>
+                <p><strong>Date:</strong> {{ transaction.date }}</p>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 40px; padding: 20px; background: rgba(255,255,255,0.03); border-radius: 12px;">
+            <div>
+                <label style="display: block; font-size: 11px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Bill To:</label>
+                <h3 style="margin: 0;">{{ transaction.contact.name }}</h3>
+                <p style="margin: 5px 0; color: var(--text-secondary);">{{ transaction.contact.email|default:"" }}</p>
+                <p style="margin: 0; color: var(--text-secondary);">Role: {{ transaction.contact.get_type_display }}</p>
+            </div>
+            <div style="text-align: right;">
+                <label style="display: block; font-size: 11px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 5px;">Status:</label>
+                <span class="status-badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 4px 12px; border-radius: 20px; font-weight: 600;">PAID</span>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <table class="invoice-table">
+            <thead>
+                <tr>
+                    <th>Item Description</th>
+                    <th style="text-align: center;">Quantity</th>
+                    <th style="text-align: right;">Unit Price</th>
+                    <th style="text-align: right;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in transaction.lines.all %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-primary);">{{ line.product.name }}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">{{ line.product.category.name }}</div>
+                    </td>
+                    <td style="text-align: center;">{{ line.quantity }}</td>
+                    <td style="text-align: right;">${{ line.unit_price }}</td>
+                    <td style="text-align: right; font-weight: 600;">${{ line.total_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div style="display: flex; justify-content: flex-end; margin-top: 40px;">
+            <div style="width: 300px;">
+                <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                    <span style="color: var(--text-secondary);">Subtotal</span>
+                    <span style="font-weight: 600;">${{ transaction.total_amount }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                    <span style="color: var(--text-secondary);">Tax (0%)</span>
+                    <span style="font-weight: 600;">$0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 20px 0;">
+                    <span style="font-size: 18px; font-weight: 700;">Total Amount</span>
+                    <span style="font-size: 18px; font-weight: 700; color: var(--primary);">${{ transaction.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 60px; padding-top: 20px; border-top: 1px dashed var(--border); text-align: center; color: var(--text-secondary); font-size: 13px;">
+            Thank you for your business. This is a computer-generated document.
+        </div>
+    </div>
+
+    <!-- Print Button -->
+    <div style="margin-top: 24px; display: flex; gap: 12px;">
+        <button onclick="window.print()" class="btn-primary" style="padding: 12px 24px; border-radius: 8px; cursor: pointer;">🖨️ Print Invoice</button>
+        <a href="{% url 'transaction_list' %}" style="padding: 12px 24px; color: var(--text-secondary); text-decoration: none;">Back to Transactions</a>
+    </div>
+</div>
+
+<style>
+    .invoice-container {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+    }
+    .invoice-card {
+        background: var(--metric-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 60px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .invoice-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 60px;
+    }
+    .business-info {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+    .invoice-logo {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        border-radius: 8px;
+    }
+    .business-details {
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+    .invoice-meta {
+        text-align: right;
+    }
+    .invoice-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 30px;
+    }
+    .invoice-table th {
+        text-align: left;
+        padding: 15px;
+        border-bottom: 2px solid var(--border);
+        color: var(--text-secondary);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .invoice-table td {
+        padding: 20px 15px;
+        border-bottom: 1px solid var(--border);
+    }
+    .invoice-watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-30deg);
+        width: 400px;
+        height: 400px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 0;
+    }
+    @media print {
+        body * { visibility: hidden; background: white !important; color: black !important; }
+        .invoice-card, .invoice-card * { visibility: visible; }
+        .invoice-card { position: absolute; left: 0; top: 0; width: 100%; padding: 0; border: none; box-shadow: none; background: white !important; }
+        .invoice-watermark { position: fixed; top: 50%; left: 50%; opacity: 0.08 !important; }
+        .topbar, .sidebar, .btn-primary { display: none !important; }
+    }
+</style>
+{% endblock %}

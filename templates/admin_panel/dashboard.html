@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | Account Manager{% endblock %}
+{% block breadcrumbs %}Admin Control Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Admin Stats Grid -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <h3>Total Users</h3>
+            <p class="value" style="color: var(--primary)">{{ total_users }}</p>
+        </div>
+        <div class="metric-card">
+            <h3>Active Users</h3>
+            <p class="value" style="color: var(--success)">{{ active_users }}</p>
+        </div>
+        <div class="metric-card">
+            <h3>Expired Subscriptions</h3>
+            <p class="value" style="color: var(--danger)">{{ expired_users }}</p>
+        </div>
+    </div>
+
+    <!-- User Management Quick Actions -->
+    <div style="margin-bottom: 30px; display: flex; gap: 15px;">
+        <a href="{% url 'admin_user_list' %}" style="padding: 12px 24px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+            <span>👥</span> Manage Users
+        </a>
+        <a href="{% url 'admin_audit_logs' %}" style="padding: 12px 24px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+            <span>📋</span> View Audit Logs
+        </a>
+        <a href="{% url 'admin_user_create' %}" style="padding: 12px 24px; background: var(--primary); border: none; border-radius: 8px; color: white; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+            <span>➕</span> Create New User
+        </a>
+    </div>
+
+    <!-- Recent System Activity -->
+    <div class="metric-card" style="padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0;">Recent Audit Logs</h3>
+            <a href="{% url 'admin_audit_logs' %}" style="color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 600;">View All</a>
+        </div>
+        <div style="padding: 0;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border);">
+                        <th style="padding: 12px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">User</th>
+                        <th style="padding: 12px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">Action</th>
+                        <th style="padding: 12px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">IP Address</th>
+                        <th style="padding: 12px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px 24px; font-size: 14px;">{{ log.user.username|default:"System" }}</td>
+                        <td style="padding: 12px 24px; font-size: 14px;">
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: {% if log.action == 'LOGIN' %}rgba(16, 185, 129, 0.1); color: var(--success);{% elif log.action == 'LOGIN_FAILED' %}rgba(239, 68, 68, 0.1); color: var(--danger);{% else %}rgba(59, 130, 246, 0.1); color: var(--primary);{% endif %}">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td style="padding: 12px 24px; font-size: 13px; color: var(--text-secondary);">{{ log.ip_address|default:"N/A" }}</td>
+                        <td style="padding: 12px 24px; font-size: 13px; color: var(--text-secondary);">{{ log.timestamp|timesince }} ago</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="padding: 40px; text-align: center; color: var(--text-secondary);">No logs record yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

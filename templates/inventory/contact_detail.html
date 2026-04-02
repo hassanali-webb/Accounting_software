@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ contact.name }} Ledger | Account Manager{% endblock %}
+{% block breadcrumbs %}{{ contact.name }} Ledger{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 30px;">
+        <div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: 1px; margin-bottom: 8px;">
+                Financial Ledger
+            </div>
+            <h1 style="margin: 0; font-size: 32px; font-weight: 800;">{{ contact.name }}</h1>
+            <p style="color: var(--text-secondary); margin-top: 8px;">
+                Role: <strong>{% if contact.type == 'CUSTOMER' %}Customer{% else %}Supplier / Vendor{% endif %}</strong> | 
+                Account Status: <span style="color: var(--success); font-weight: 700;">Active</span>
+            </p>
+        </div>
+        <div style="text-align: right;">
+            <div class="metric-card" style="padding: 16px 24px; min-width: 240px; background: rgba(59, 130, 246, 0.05); border: 1px solid var(--primary-glow);">
+                <p style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Outstanding Balance</p>
+                <p style="font-size: 28px; font-weight: 800; color: var(--text-primary);">$0.00</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ledger Table -->
+    <div class="metric-card" style="padding: 0; overflow: hidden; border-radius: 12px;">
+        <div style="padding: 20px 24px; background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0;">Transaction History</h3>
+            <div style="display: flex; gap: 10px;">
+                 <button class="btn btn-ghost" style="padding: 8px 16px; font-size: 13px;">📅 Filter Date</button>
+                 <button class="btn btn-ghost" style="padding: 8px 16px; font-size: 13px;">🖨️ Export</button>
+            </div>
+        </div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(0, 0, 0, 0.2); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 16px 24px; width: 15%;">Date</th>
+                    <th style="padding: 16px 24px; width: 35%;">Particulars / Reference</th>
+                    <th style="padding: 16px 24px; width: 15%; text-align: right;">Debit (+)</th>
+                    <th style="padding: 16px 24px; width: 15%; text-align: right;">Credit (-)</th>
+                    <th style="padding: 16px 24px; width: 20%; text-align: right;">Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr style="border-bottom: 1px solid var(--border); transition: 0.2s;">
+                    <td style="padding: 16px 24px;">{{ transaction.date|date:"M d, Y" }}</td>
+                    <td style="padding: 16px 24px;">
+                        <div style="font-weight: 600;">{{ transaction.get_type_display }}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Ref: #TRX-{{ transaction.pk|stringformat:"04d" }}</div>
+                    </td>
+                    <td style="padding: 16px 24px; text-align: right; color: var(--success); font-weight: 600;">
+                        {% if transaction.total_amount > 0 %}${{ transaction.total_amount }}{% else %}-{% endif %}
+                    </td>
+                    <td style="padding: 16px 24px; text-align: right; color: var(--danger); font-weight: 600;">
+                        -
+                    </td>
+                    <td style="padding: 16px 24px; text-align: right; font-weight: 700;">
+                        $0.00
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 100px; text-align: center; color: var(--text-secondary);">
+                        <div style="font-size: 40px; margin-bottom: 20px;">📖</div>
+                        <p>No financial history recorded for this contact.</p>
+                        <p style="font-size: 13px;">Create a purchase or sales transaction to begin the ledger.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Quick Actions Footer -->
+    <div style="margin-top: 40px; display: flex; gap: 15px; justify-content: flex-end;">
+        <a href="{% url 'contact_list' %}" class="btn btn-ghost">Back to List</a>
+        <a href="{% url 'create_transaction' %}" class="btn btn-primary">+ Record New Transaction</a>
+    </div>
+</div>
+{% endblock %}

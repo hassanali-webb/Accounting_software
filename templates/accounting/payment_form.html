@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Record Payment | Account Manager{% endblock %}
+{% block breadcrumbs %}Record Settlement{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto; background: var(--card-bg); backdrop-filter: blur(20px); border-radius: 24px; border: 1px solid var(--border); padding: 50px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+    
+    <div style="text-align: center; margin-bottom: 50px;">
+        <div style="width: 70px; height: 70px; background: rgba(59, 130, 246, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 30px; color: var(--primary);">
+            💳
+        </div>
+        <h2 style="font-size: 30px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Record Payment Settlement</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Capture financial settlements for both customers and suppliers.</p>
+    </div>
+
+    <form method="post" style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        {% csrf_token %}
+
+        <div style="grid-column: 1 / -1;">
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Transaction Date
+            </label>
+            {{ form.date }}
+        </div>
+
+        <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Contact / Business
+            </label>
+            {{ form.contact }}
+        </div>
+
+        <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Settlement Amount
+            </label>
+            {{ form.amount }}
+        </div>
+
+        <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Direct Type
+            </label>
+            {{ form.type }}
+        </div>
+
+        <div>
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Payment Method
+            </label>
+            {{ form.method }}
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+            <label style="display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">
+                Reference / Description
+            </label>
+            {{ form.description }}
+        </div>
+
+        <div style="grid-column: 1 / -1; display: flex; gap: 15px; margin-top: 20px;">
+            <button type="submit" class="btn btn-primary" style="flex: 2; padding: 16px;">
+                Post Settlement
+            </button>
+            <a href="{% url 'payment_list' %}" class="btn btn-ghost" style="flex: 1; padding: 16px; text-decoration: none; text-align: center;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .form-control, .form-select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 18px;
+        color: var(--text-primary);
+        font-size: 15px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        background: rgba(255, 255, 255, 0.08);
+        outline: none;
+        box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+</style>
+{% endblock %}

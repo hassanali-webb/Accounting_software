@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block breadcrumbs %}Journal Entries{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h2 style="margin: 0; color: var(--text-primary);">Journal Entries</h2>
+            <p style="margin: 5px 0 0; color: var(--text-secondary);">Historical log of all financial transactions</p>
+        </div>
+        <a href="{% url 'create_journal_entry' %}" class="btn-primary" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">+ New Entry</a>
+    </div>
+
+    <div class="table-responsive" style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: hidden;">
+        <table class="report-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: rgba(30, 41, 59, 0.5); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">ID</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Date</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Description</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                    <td style="padding: 15px; color: var(--primary); font-weight: 600;">JE-{{ entry.id }}</td>
+                    <td style="padding: 15px; color: var(--text-primary);">{{ entry.date }}</td>
+                    <td style="padding: 15px; color: var(--text-primary);">{{ entry.description }}</td>
+                    <td style="padding: 15px; color: var(--text-secondary);">{{ entry.reference|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="padding: 30px; text-align: center; color: var(--text-secondary);">No journal entries found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

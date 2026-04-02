@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Account Manager{% endblock %}
+{% block breadcrumbs %}Business Overview{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Row 1: Key Financial Indicators -->
+    <div class="metrics-grid">
+        <div class="metric-card" style="border-top: 4px solid var(--primary);">
+            <h3>Net Income</h3>
+            <p class="value {% if net_income >= 0 %}text-success{% else %}text-danger{% endif %}">
+                ${{ net_income|floatformat:2 }}
+            </p>
+            <p class="metric-subtitle">(Revenue - Operating Expenses)</p>
+        </div>
+        <div class="metric-card" style="border-top: 4px solid var(--success);">
+            <h3>Asset Valuation</h3>
+            <p class="value" style="color: var(--text-primary)">${{ total_assets|floatformat:2 }}</p>
+            <p style="font-size: 11px; color: var(--text-secondary); margin-top: 5px;">Current & Fixed Assets</p>
+        </div>
+        <div class="metric-card" style="border-top: 4px solid var(--danger);">
+            <h3>Total Liabilities</h3>
+            <p class="value" style="color: var(--text-primary)">${{ total_liabilities|floatformat:2 }}</p>
+            <p style="font-size: 11px; color: var(--text-secondary); margin-top: 5px;">Outstanding Payables</p>
+        </div>
+        <div class="metric-card" style="border-top: 4px solid var(--secondary);">
+            <h3>Equity Position</h3>
+            <p class="value" style="color: var(--text-primary)">${{ net_position|floatformat:2 }}</p>
+            <p style="font-size: 11px; color: var(--text-secondary); margin-top: 5px;">Owner's Current Stake</p>
+        </div>
+    </div>
+    
+    <!-- Row 2: Performance Charts -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+        <div class="metric-card" style="height: 350px;">
+            <h3>Revenue vs General Expenses</h3>
+            <div style="height: 280px; width: 100%;"><canvas id="performanceChart"></canvas></div>
+        </div>
+        <div class="metric-card" style="height: 350px;">
+            <h3>Sales vs Purchases (Inventory)</h3>
+            <div style="height: 280px; width: 100%;"><canvas id="tradeChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Row 3: Structure & Categories -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+        <div class="metric-card" style="height: 350px;">
+            <h3>Financial Structure</h3>
+            <div style="height: 280px; width: 100%;"><canvas id="structureChart"></canvas></div>
+        </div>
+        <div class="metric-card" style="height: 350px;">
+            <h3>Expense Breakdown (Top 5)</h3>
+            <div style="height: 280px; width: 100%;"><canvas id="expenseCategoryChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Row 4: Quick Actions & Inventory -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+        <div class="metric-card" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, transparent 100%);">
+            <h3>Management Quick Actions</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
+                <a href="{% url 'create_journal_entry' %}" class="btn btn-primary" style="font-size: 12px;">New Entry</a>
+                <a href="{% url 'record_payment' %}" class="btn btn-ghost" style="font-size: 12px;">Record Payment</a>
+                <a href="{% url 'create_expense' %}" class="btn btn-ghost" style="font-size: 12px;">New Expense</a>
+                <a href="{% url 'income_statement' %}" class="btn btn-ghost" style="font-size: 12px;">P&L Report</a>
+                <a href="{% url 'equity_statement' %}" class="btn btn-ghost" style="font-size: 12px;">Equity Position</a>
+            </div>
+        </div>
+        
+        <div class="metric-card">
+            <h3>Inventory Status</h3>
+            <div style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <p style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Total Stock</p>
+                    <p style="font-size: 20px; font-weight: 700;">{{ total_stock|default:"0" }} Units</p>
+                </div>
+                <a href="{% url 'product_list' %}" class="btn btn-ghost" style="padding: 8px 16px; font-size: 12px;">Go to Catalog</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data for Charts (JSON) -->
+<script id="chart-data" type="application/json">
+{
+    "months": {{ chart_months|safe }},
+    "revenue": {{ chart_revenue|safe }},
+    "expenses": {{ chart_expenses|safe }},
+    "sales": {{ chart_sales|safe }},
+    "purchases": {{ chart_purchases|safe }},
+    "structureData": {{ asset_distribution_data|safe }},
+    "categoryLabels": {{ expense_category_labels|safe }},
+    "categoryData": {{ expense_category_data|safe }}
+}
+</script>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    (function() {
+        const rawData = document.getElementById('chart-data').textContent;
+        const data = JSON.parse(rawData);
+
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.08)';
+
+        const chartOptions = {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { drawBorder: false } },
+                x: { grid: { display: false } }
+            }
+        };
+
+        // Performance Chart
+        new Chart(document.getElementById('performanceChart'), {
+            type: 'line',
+            data: {
+                labels: data.months,
+                datasets: [
+                    { label: 'Revenue', data: data.revenue, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.4, borderWidth: 2 },
+                    { label: 'Expenses', data: data.expenses, borderColor: '#ef4444', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 5] }
+                ]
+            },
+            options: chartOptions
+        });
+
+        // Trade Chart (Sales vs Purchases)
+        new Chart(document.getElementById('tradeChart'), {
+            type: 'bar',
+            data: {
+                labels: data.months,
+                datasets: [
+                    { label: 'Sales', data: data.sales, backgroundColor: '#10b981', borderRadius: 4 },
+                    { label: 'Purchases', data: data.purchases, backgroundColor: '#f59e0b', borderRadius: 4 }
+                ]
+            },
+            options: chartOptions
+        });
+
+        // Structure Chart
+        new Chart(document.getElementById('structureChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Assets', 'Liabilities', 'Equity'],
+                datasets: [{
+                    data: data.structureData,
+                    backgroundColor: ['#3b82f6', '#ef4444', '#10b981'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } }
+            }
+        });
+
+        // Expense Category Chart
+        new Chart(document.getElementById('expenseCategoryChart'), {
+            type: 'polarArea',
+            data: {
+                labels: data.categoryLabels,
+                datasets: [{
+                    data: data.categoryData,
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.6)',
+                        'rgba(16, 185, 129, 0.6)',
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(239, 68, 68, 0.6)',
+                        'rgba(139, 92, 246, 0.6)'
+                    ],
+                    borderWidth: 1,
+                    borderColor: '#1e293b'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: { r: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { display: false } } },
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } }
+            }
+        });
+    })();
+</script>
+{% endblock %}

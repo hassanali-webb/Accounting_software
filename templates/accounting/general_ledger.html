@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}General Ledger | Account Manager Accounting{% endblock %}
+{% block breadcrumbs %}General Ledger{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <div class="metric-card" style="margin-bottom: 24px;">
+        <h2 style="margin-top: 0; margin-bottom: 20px; color: var(--text-primary);">General Ledger Explorer</h2>
+        <form method="get" style="display: flex; gap: 12px; align-items: flex-end;">
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px;">Select Account</label>
+                <select name="account" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar-bg); color: white;">
+                    <option value="">-- Choose an Account --</option>
+                    {% for acc in accounts %}
+                    <option value="{{ acc.id }}" {% if selected_account.id == acc.id %}selected{% endif %}>{{ acc.code }} - {{ acc.name }} ({{ acc.get_type_display }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" style="padding: 12px 24px; background: var(--primary); border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer;">View Ledger</button>
+        </form>
+    </div>
+
+    {% if selected_account %}
+    <div class="metric-card" style="padding: 0; overflow: hidden;">
+        <div style="padding: 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; color: var(--text-primary);">{{ selected_account.code }} - {{ selected_account.name }}</h3>
+            <div style="text-align: right;">
+                <span style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Current Balance</span>
+                <div style="font-size: 20px; font-weight: 700; color: var(--primary);">${{ selected_account.current_balance }}</div>
+            </div>
+        </div>
+        
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 14px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">Date</th>
+                    <th style="padding: 14px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">Entry Ref</th>
+                    <th style="padding: 14px 24px; text-align: left; font-size: 13px; color: var(--text-secondary);">Description</th>
+                    <th style="padding: 14px 24px; text-align: right; font-size: 13px; color: var(--text-secondary);">Debit</th>
+                    <th style="padding: 14px 24px; text-align: right; font-size: 13px; color: var(--text-secondary);">Credit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in lines %}
+                <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 14px 24px; font-size: 14px;">{{ line.journal_entry.date|date:"Y-m-d" }}</td>
+                    <td style="padding: 14px 24px; font-size: 14px;">JE-{{ line.journal_entry.id }}</td>
+                    <td style="padding: 14px 24px; font-size: 14px; color: var(--text-secondary);">{{ line.journal_entry.description }}</td>
+                    <td style="padding: 14px 24px; text-align: right; font-weight: 600;">{% if line.debit > 0 %}${{ line.debit }}{% else %}-{% endif %}</td>
+                    <td style="padding: 14px 24px; text-align: right; font-weight: 600;">{% if line.credit > 0 %}${{ line.credit }}{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 40px; text-align: center; color: var(--text-secondary);">No transactions found for this account.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="padding: 60px; text-align: center; color: var(--text-secondary); background: rgba(30, 41, 59, 0.3); border: 2px dashed var(--border); border-radius: 12px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">📂</div>
+        <p>Please select an account from the list above to view its detailed ledger activity.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

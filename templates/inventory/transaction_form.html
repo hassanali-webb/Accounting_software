@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block breadcrumbs %}New Transaction{% endblock %}
+{% block content %}
+<div class="reports-container">
+    <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0; color: var(--text-primary);">Create New Transaction</h2>
+            <p style="margin: 5px 0 0; color: var(--text-secondary);">Record a new Sale or Purchase</p>
+        </div>
+        <a href="{% url 'transaction_list' %}" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">← Back to Transactions</a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 12px; margin-bottom: 20px; color: #ef4444;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- Transaction Header -->
+        <div style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 24px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 20px; color: var(--text-primary); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Transaction Details</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Type *</label>
+                    {{ form.type }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Contact *</label>
+                    {{ form.contact }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Date *</label>
+                    {{ form.date }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Total Amount *</label>
+                    {{ form.total_amount }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Lines -->
+        <div style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 24px; margin-bottom: 24px;">
+            <h3 style="margin: 0 0 20px; color: var(--text-primary); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Line Items</h3>
+            {{ formset.management_form }}
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <th style="padding: 10px; text-align: left; color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Product</th>
+                        <th style="padding: 10px; text-align: left; color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Quantity</th>
+                        <th style="padding: 10px; text-align: left; color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Unit Price</th>
+                        <th style="padding: 10px; text-align: left; color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line_form in formset %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 10px;">{{ line_form.product }}{{ line_form.id }}</td>
+                        <td style="padding: 10px;">{{ line_form.quantity }}</td>
+                        <td style="padding: 10px;">{{ line_form.unit_price }}</td>
+                        <td style="padding: 10px; text-align: center;">{{ line_form.DELETE }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit" style="padding: 12px 32px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; transition: 0.2s;">
+            Save Transaction
+        </button>
+    </form>
+</div>
+{% endblock %}

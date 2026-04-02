@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block breadcrumbs %}New Product{% endblock %}
+{% block content %}
+<div class="reports-container">
+    <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0; color: var(--text-primary);">Add New Product</h2>
+            <p style="margin: 5px 0 0; color: var(--text-secondary);">Register a new item in the inventory catalog</p>
+        </div>
+        <a href="{% url 'product_list' %}" style="color: var(--text-secondary); text-decoration: none; font-size: 14px;">← Back to Inventory</a>
+    </div>
+
+    <div style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 30px; max-width: 600px;">
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 12px; margin-bottom: 20px; color: #ef4444;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">SKU *</label>
+                    {{ form.sku }}
+                    {% if form.sku.errors %}<p style="color: #ef4444; font-size: 12px; margin-top: 5px;">{{ form.sku.errors }}</p>{% endif %}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Category</label>
+                    {{ form.category }}
+                </div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Product Name *</label>
+                {{ form.name }}
+                {% if form.name.errors %}<p style="color: #ef4444; font-size: 12px; margin-top: 5px;">{{ form.name.errors }}</p>{% endif %}
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 28px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Cost Price *</label>
+                    {{ form.cost_price }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Selling Price *</label>
+                    {{ form.selling_price }}
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 500;">Initial Stock</label>
+                    {{ form.current_stock }}
+                </div>
+            </div>
+
+            <button type="submit" style="padding: 12px 28px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 15px; transition: 0.2s;">
+                Save Product
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

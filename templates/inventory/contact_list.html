@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Customers & Suppliers | Account Manager{% endblock %}
+{% block breadcrumbs %}Customers & Suppliers{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0;">Business Contacts</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Manage your customers and vendors in one place.</p>
+        </div>
+        <a href="{% url 'create_contact' %}" class="btn btn-primary">
+            <span>➕</span> Add Customer/Supplier
+        </a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div style="display: flex; gap: 12px; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+        <a href="?" class="btn {% if not request.GET.type %}btn-primary{% else %}btn-ghost{% endif %}" style="padding: 8px 16px; font-size: 13px;">All</a>
+        <a href="?type=CUSTOMER" class="btn {% if request.GET.type == 'CUSTOMER' %}btn-primary{% else %}btn-ghost{% endif %}" style="padding: 8px 16px; font-size: 13px;">Customers</a>
+        <a href="?type=VENDOR" class="btn {% if request.GET.type == 'VENDOR' %}btn-primary{% else %}btn-ghost{% endif %}" style="padding: 8px 16px; font-size: 13px;">Suppliers</a>
+        
+        <form method="get" style="flex: 1; display: flex; justify-content: flex-end;">
+            <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search by name..." class="form-control" style="max-width: 300px; padding: 8px 16px;">
+            {% if request.GET.type %}<input type="hidden" name="type" value="{{ request.GET.type }}">{% endif %}
+        </form>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+        {% for contact in contacts %}
+            <div class="metric-card" style="padding: 24px; position: relative; border-left: 4px solid {% if contact.type == 'CUSTOMER' %}var(--success){% else %}var(--primary){% endif %}">
+                <div style="position: absolute; top: 15px; right: 15px; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); color: var(--text-secondary);">
+                    {{ contact.type }}
+                </div>
+                
+                <h3 style="margin-bottom: 10px; font-size: 18px;">{{ contact.name }}</h3>
+                <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                    <p style="margin-bottom: 4px;">📧 {{ contact.email|default:"No email provided" }}</p>
+                    <p>📞 {{ contact.phone|default:"No phone provided" }}</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 20px;">
+                    <div>
+                        <p style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Outstanding</p>
+                        <p style="font-size: 16px; font-weight: 700; color: var(--text-primary);">$0.00</p>
+                    </div>
+                    <a href="{% url 'contact_detail' contact.pk %}" class="btn btn-ghost" style="padding: 6px 12px; font-size: 12px;">
+                        View Ledger
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div style="grid-column: 1 / -1; padding: 80px; text-align: center;">
+                <div style="font-size: 40px; margin-bottom: 20px;">👥</div>
+                <h4 style="color: var(--text-secondary);">No customers or suppliers found.</h4>
+                <p style="color: var(--text-secondary); font-size: 14px;">Add your first business contact to start tracking transactions.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

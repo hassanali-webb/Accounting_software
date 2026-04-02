@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Account Manager ERP{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_user_list' %}" style="color: var(--text-secondary); text-decoration: none;">Users</a> / {{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="metric-card" style="padding: 40px; border-radius: 16px;">
+        <h2 style="margin-top: 0; margin-bottom: 24px; color: var(--text-primary);">{{ title }}</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div style="background: rgba(239, 68, 68, 0.1); border-radius: 8px; padding: 12px; margin-bottom: 20px; border: 1px solid var(--danger); color: var(--danger);">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">Username *</label>
+                {{ form.username }}
+                {% if form.username.errors %}<div style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.username.errors }}</div>{% endif %}
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.email.errors }}</div>{% endif %}
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">{% if edit_mode %}Update Password (leave blank to keep current){% else %}Password *{% endif %}</label>
+                {{ form.password }}
+                {% if form.password.errors %}<div style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.password.errors }}</div>{% endif %}
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">Subscription End Date</label>
+                <input type="datetime-local" name="subscription_end" value="{{ form.subscription_end.value|date:'Y-m-d\TH:i' }}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar-bg); color: white;">
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">Leaving this empty means a lifetime or managed subscription.</p>
+            </div>
+
+            <div style="margin-bottom: 30px; display: flex; align-items: center; gap: 10px;">
+                {{ form.is_active }}
+                <label style="color: var(--text-primary); font-size: 14px; font-weight: 500; cursor: pointer;" for="id_is_active">User is Active (Account enabled)</label>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" style="flex: 2; padding: 14px; background: var(--primary); border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; font-size: 15px;">
+                    {% if edit_mode %}Save Changes{% else %}Create User{% endif %}
+                </button>
+                <a href="{% url 'admin_user_list' %}" style="flex: 1; padding: 14px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-decoration: none; text-align: center; font-weight: 600; font-size: 15px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    input[type="text"], input[type="email"], input[type="password"], input[type="datetime-local"] {
+        width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar-bg); color: white; font-size: 15px; box-sizing: border-box;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+</style>
+{% endblock %}

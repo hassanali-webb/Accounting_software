@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Delete User | Account Manager ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 60px auto;">
+    <div class="metric-card" style="padding: 40px; border-radius: 16px; border-top: 5px solid var(--danger); text-align: center;">
+        <h2 style="color: var(--danger); margin-bottom: 12px; font-size: 26px;">Delete User?</h2>
+        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 30px;">
+            Are you sure you want to delete the user <strong>{{ user_to_delete.username }}</strong>? 
+            <br><span style="font-size: 13px; font-weight: 500;">This action cannot be undone and will remove all their associated data from the current system logs.</span>
+        </p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" style="flex: 1; padding: 14px; background: var(--danger); border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; font-size: 15px;">
+                    Yes, Delete User
+                </button>
+                <a href="{% url 'admin_user_list' %}" style="flex: 1; padding: 14px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); text-decoration: none; text-align: center; font-weight: 600; font-size: 15px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

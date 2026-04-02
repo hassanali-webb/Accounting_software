@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Account Manager | Cloud ERP{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --primary: #3b82f6;
+        }
+        .text-success { color: var(--success) !important; }
+        .text-danger { color: var(--danger) !important; }
+        .metric-subtitle { font-size: 11px; color: var(--text-secondary); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .nav-indented { padding-left: 20px !important; font-size: 13px !important; opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">ACCOUNT MANAGER</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    {% if not user.is_superuser %}
+                        <li class="nav-section-label">General</li>
+                        <li><a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                            <span>🏠</span> Dashboard
+                        </a></li>
+                        
+                        {% if perms.accounting.view_account or perms.accounting.view_journalentry or perms.accounting.view_expense or perms.accounting.view_payment %}
+                        <li class="nav-section-label">Accounting & Finance</li>
+                        {% if perms.accounting.add_journalentry %}
+                        <li><a href="{% url 'create_journal_entry' %}" style="color: var(--primary); font-weight: 700;">
+                            <span>➕</span> New Journal Entry
+                        </a></li>
+                        {% endif %}
+                        {% if perms.accounting.view_journalentry %}
+                        <li><a href="{% url 'journal_entry_list' %}" class="{% if request.resolver_match.url_name == 'journal_entry_list' %}active{% endif %}">
+                            <span>📖</span> Journal Entries
+                        </a></li>
+                        {% endif %}
+                        {% if perms.accounting.view_account %}
+                        <li><a href="{% url 'account_list' %}" class="{% if request.resolver_match.url_name == 'account_list' %}active{% endif %}">
+                            <span>🏦</span> Chart of Accounts
+                        </a></li>
+                        {% endif %}
+                        {% if perms.accounting.view_expense %}
+                        <li><a href="{% url 'expense_list' %}" class="{% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}">
+                            <span>💸</span> Expenses
+                        </a></li>
+                        {% endif %}
+                        {% if perms.accounting.view_payment %}
+                        <li><a href="{% url 'payment_list' %}" class="{% if request.resolver_match.url_name == 'payment_list' %}active{% endif %}">
+                            <span>💳</span> Settlements
+                        </a></li>
+                        {% endif %}
+                        {% endif %}
+                        
+                        {% if perms.inventory.view_product or perms.inventory.view_transaction or perms.inventory.view_contact %}
+                        <li class="nav-section-label">Inventory & Trade</li>
+                        {% if perms.inventory.add_transaction %}
+                        <li><a href="{% url 'sale_create' %}" class="{% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}" style="color: var(--success); font-weight: 600;">
+                            <span>🧾</span> Sales (Invoicing)
+                        </a></li>
+                        <li><a href="{% url 'purchase_create' %}" class="{% if request.resolver_match.url_name == 'purchase_create' %}active{% endif %}" style="color: var(--warning); font-weight: 600;">
+                            <span>🛒</span> Purchases
+                        </a></li>
+                        {% endif %}
+                        {% if perms.inventory.view_product %}
+                        <li><a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+                            <span>📦</span> Product Catalog
+                        </a></li>
+                        {% endif %}
+                        {% if perms.inventory.view_transaction %}
+                        <li><a href="{% url 'transaction_list' %}" class="{% if request.resolver_match.url_name == 'transaction_list' %}active{% endif %}">
+                            <span>🔄</span> All Transactions
+                        </a></li>
+                        {% endif %}
+                        {% if perms.inventory.view_contact %}
+                        <li><a href="{% url 'contact_list' %}" class="{% if request.resolver_match.url_name == 'contact_list' %}active{% endif %}">
+                            <span>👥</span> Customers & Suppliers
+                        </a></li>
+                        {% endif %}
+                        {% endif %}
+
+                        {% if perms.accounting.view_account %}
+                        <li class="nav-section-label">Reports</li>
+                        <li><a href="{% url 'trial_balance' %}" class="{% if request.resolver_match.url_name == 'trial_balance' %}active{% endif %}">
+                            <span>📋</span> Trial Balance
+                        </a></li>
+                        <li><a href="{% url 'income_statement' %}" class="{% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}">
+                            <span>💰</span> Income Statement
+                        </a></li>
+                        <li><a href="{% url 'balance_sheet' %}" class="{% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}">
+                            <span>⚖️</span> Balance Sheet
+                        </a></li>
+                        <li><a href="{% url 'equity_statement' %}" class="{% if request.resolver_match.url_name == 'equity_statement' %}active{% endif %}">
+                            <span>💎</span> Owner's Equity
+                        </a></li>
+                        <li><a href="{% url 'general_ledger' %}" class="{% if request.resolver_match.url_name == 'general_ledger' %}active{% endif %}">
+                            <span>📂</span> General Ledger
+                        </a></li>
+                        <li><a href="{% url 'data_management' %}" class="{% if request.resolver_match.url_name == 'data_management' %}active{% endif %}">
+                            <span>🛡️</span> Data Management
+                        </a></li>
+                        <li><a href="{% url 'branding_settings' %}" class="{% if request.resolver_match.url_name == 'branding_settings' %}active{% endif %}">
+                            <span>🎨</span> Branding & Logo
+                        </a></li>
+                        {% endif %}
+                    {% else %}
+                        <li class="nav-section-label">System Admin</li>
+                        <li><a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                            <span>⚡</span> Admin Dashboard
+                        </a></li>
+                        <li><a href="{% url 'admin_user_list' %}" class="{% if 'admin-panel/users' in request.path %}active{% endif %}">
+                            <span>👥</span> User Accounts
+                        </a></li>
+                        <li><a href="{% url 'admin_audit_logs' %}" class="{% if request.resolver_match.url_name == 'admin_audit_logs' %}active{% endif %}">
+                            <span>📜</span> Audit Trail
+                        </a></li>
+                        <li><a href="/admin/" style="opacity: 0.7;">
+                            <span>⚙️</span> Django Admin
+                        </a></li>
+                        {% if user.is_superuser %}
+                        <li><a href="{% url 'backup_database' %}" style="color: var(--warning);">
+                            <span>💾</span> System Backup
+                        </a></li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div style="width: 36px; height: 36px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                    {{ user.username.0|upper }}
+                </div>
+                <div style="overflow: hidden;">
+                    <div style="font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis;">{{ user.username }}</div>
+                    <div style="font-size: 11px; color: var(--text-secondary);">{% if user.is_superuser %}Full Administrator{% else %}Client Access{% endif %}</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                    <div class="breadcrumbs">
+                        <span>{% block breadcrumbs %}Dashboard{% endblock %}</span>
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2);">
+                            Sign Out
+                        </button>
+                    </form>
+                </div>
+            </header>
+            
+            <div class="content-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                            {% if message.tags == 'error' %}❌{% else %}✅{% endif %}
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div id="overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:45;" onclick="document.getElementById('sidebar').classList.remove('open'); this.style.display='none'"></div>
+    
+    <script>
+        // Simple script to handle mobile overlay
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const toggle = document.querySelector('.mobile-toggle');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('open');
+            overlay.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Business Branding | Lucrum ERP{% endblock %}
+{% block breadcrumbs %}Branding Settings{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="metric-card" style="padding: 40px; border-radius: 16px;">
+        <h2 style="margin-top: 0; margin-bottom: 8px; color: var(--text-primary);">Business Branding</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 32px;">Customize how your business appears on invoices, bills, and financial statements.</p>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 40px; margin-bottom: 32px;">
+                <!-- Logo Preview -->
+                <div style="text-align: center;">
+                    <label style="display: block; margin-bottom: 12px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">Current Logo</label>
+                    <div style="width: 160px; height: 160px; background: #1a1a1a; border: 2px dashed var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px;">
+                        {% if user.logo %}
+                            <img src="{{ user.logo.url }}" style="max-width: 100%; max-height: 100%; object-fit: contain;" id="logo-preview">
+                        {% else %}
+                            <div style="color: var(--text-secondary); font-size: 12px; text-align: center; padding: 20px;">No Logo Uploaded</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Form Fields -->
+                <div>
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">Upload New Logo</label>
+                        {{ form.logo }}
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">Recommended: Square PNG/JPG with transparent background.</div>
+                        {% if form.logo.errors %}<div style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.logo.errors }}</div>{% endif %}
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;">Business Details (Address, Contact, etc.)</label>
+                        {{ form.business_details }}
+                        <div style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">This text will appear at the header/footer of your invoices and reports.</div>
+                        {% if form.business_details.errors %}<div style="color: var(--danger); font-size: 12px; margin-top: 4px;">{{ form.business_details.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: rgba(88, 101, 242, 0.1); border-radius: 12px; padding: 20px; margin-bottom: 32px; border-left: 4px solid var(--primary);">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="font-size: 20px;">🛡️</div>
+                    <div>
+                        <div style="color: var(--text-primary); font-weight: 600; font-size: 14px;">Automatic Watermarking</div>
+                        <div style="color: var(--text-secondary); font-size: 13px;">Once uploaded, your logo will be used as a security watermark in the background of all exported PDFs and document views.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" style="padding: 12px 32px; background: var(--primary); border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; font-size: 15px;">
+                    Save Branding Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    input[type="file"] {
+        background: var(--sidebar-bg); border: 1px solid var(--border); padding: 8px; border-radius: 8px; width: 100%; color: white;
+    }
+    textarea {
+        width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar-bg); color: white; font-size: 14px; box-sizing: border-box; font-family: inherit; resize: vertical;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+</style>
+{% endblock %}

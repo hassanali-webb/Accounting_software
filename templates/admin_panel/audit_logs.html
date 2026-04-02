@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Audit Logs | Account Manager ERP{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_dashboard' %}" style="color: var(--text-secondary); text-decoration: none;">Admin Panel</a> / Audit Logs{% endblock %}
+
+{% block content %}
+<div class="user-management-container">
+    <!-- Header with Search -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 style="margin: 0; color: var(--text-primary);">Audit Logs & Activity</h2>
+        <div style="display: flex; gap: 12px;">
+            <form method="get" action="{% url 'admin_audit_logs' %}" style="display: flex; gap: 8px;">
+                <input type="text" name="q" placeholder="Search logs..." value="{{ query }}" style="padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--sidebar-bg); color: white; width: 240px;">
+                <button type="submit" style="padding: 10px 20px; background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); cursor: pointer; font-weight: 500;">Filter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="metric-card" style="padding: 0; overflow: hidden; border-radius: 12px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">User</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Action</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Description</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">IP Address</th>
+                    <th style="padding: 16px 24px; text-align: left; font-size: 13px; color: var(--text-secondary); text-transform: uppercase;">Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr style="border-bottom: 1px solid var(--border); transition: background 0.1s;" onmouseover="this.style.background='rgba(59, 130, 246, 0.02)'" onmouseout="this.style.background='transparent'">
+                    <td style="padding: 16px 24px; font-weight: 600; font-size: 14px;">{{ log.user.username|default:"System" }}</td>
+                    <td style="padding: 16px 24px;">
+                        <span style="padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; border: 1px solid rgba(59, 130, 246, 0.2); background: {% if log.action == 'LOGIN' %}rgba(16, 185, 129, 0.1); color: var(--success); border-color: rgba(16, 185, 129, 0.2);{% elif log.action == 'LOGIN_FAILED' or log.action == 'LOGOUT' %}rgba(239, 68, 68, 0.1); color: var(--danger); border-color: rgba(239, 68, 68, 0.2);{% else %}rgba(59, 130, 246, 0.1); color: var(--primary);{% endif %}">
+                            {{ log.action }}
+                        </span>
+                    </td>
+                    <td style="padding: 16px 24px; font-size: 13px; color: var(--text-secondary); max-width: 300px; overflow: hidden; text-overflow: ellipsis;">{{ log.description }}</td>
+                    <td style="padding: 16px 24px; font-size: 13px; color: var(--text-secondary); font-family: monospace;">{{ log.ip_address|default:"N/A" }}</td>
+                    <td style="padding: 16px 24px; font-size: 13px; color: var(--text-secondary);">
+                        <div style="color: var(--text-primary); font-weight: 500;">{{ log.timestamp|date:"M d, Y" }}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">{{ log.timestamp|date:"H:i:s" }}</div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 60px; text-align: center; color: var(--text-secondary);">
+                        No logs have been recorded in the system yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

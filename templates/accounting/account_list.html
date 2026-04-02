@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block breadcrumbs %}Accounts{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h2 style="margin: 0; color: var(--text-primary);">Chart of Accounts</h2>
+            <p style="margin: 5px 0 0; color: var(--text-secondary);">Manage all registered accounts</p>
+        </div>
+        {% if perms.accounting.add_account %}
+        <a href="{% url 'create_account' %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">+ New Account</a>
+        {% endif %}
+    </div>
+
+    <div class="table-responsive" style="background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: hidden;">
+        <table class="report-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: rgba(30, 41, 59, 0.5); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Code</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Name</th>
+                    <th style="padding: 15px; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Type</th>
+                    <th style="padding: 15px; text-align: right; color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: uppercase;">Current Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in accounts %}
+                <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                    <td style="padding: 15px; color: var(--text-primary); font-weight: 500;">{{ account.code }}</td>
+                    <td style="padding: 15px; color: var(--text-primary);">{{ account.name }}</td>
+                    <td style="padding: 15px;">
+                        <span style="padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; 
+                            {% if account.type == 'ASSET' %}background: rgba(16, 185, 129, 0.1); color: var(--success);{% elif account.type == 'LIABILITY' %}background: rgba(239, 68, 68, 0.1); color: var(--danger);{% else %}background: rgba(59, 130, 246, 0.1); color: var(--primary);{% endif %}">
+                            {{ account.get_type_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 15px; text-align: right; color: var(--text-primary); font-family: monospace; font-size: 15px;">
+                        ${{ account.current_balance }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="padding: 30px; text-align: center; color: var(--text-secondary);">No accounts found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

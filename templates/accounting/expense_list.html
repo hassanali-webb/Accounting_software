@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Expenses | Account Manager{% endblock %}
+{% block breadcrumbs %}Business Expenses{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 30px;">
+        <div>
+            <h2 style="margin: 0; font-size: 28px;">Expense Tracking</h2>
+            <p style="color: var(--text-secondary); margin-top: 8px;">Monitor your business spending and overheads.</p>
+        </div>
+        <div style="text-align: right; display: flex; gap: 20px; align-items: center;">
+            <div class="metric-card" style="padding: 12px 20px; min-width: 200px; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2);">
+                <p style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">This Month</p>
+                <p style="font-size: 24px; font-weight: 800; color: var(--danger);">${{ total_expenses_month|default:"0.00" }}</p>
+            </div>
+            {% if perms.accounting.add_expense %}
+            <a href="{% url 'create_expense' %}" class="btn btn-primary">+ Record Expense</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Expense Table -->
+    <div class="metric-card" style="padding: 0; overflow: hidden; border-radius: 12px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(0, 0, 0, 0.2); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 16px 24px;">Date</th>
+                    <th style="padding: 16px 24px;">Description / Category</th>
+                    <th style="padding: 16px 24px;">Paid Via</th>
+                    <th style="padding: 16px 24px; text-align: right;">Amount</th>
+                    <th style="padding: 16px 24px; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr style="border-bottom: 1px solid var(--border); transition: 0.2s;">
+                    <td style="padding: 16px 24px; font-size: 14px;">{{ expense.date|date:"M d, Y" }}</td>
+                    <td style="padding: 16px 24px;">
+                        <div style="font-weight: 600; color: var(--text-primary);">{{ expense.description }}</div>
+                        <div style="font-size: 11px; color: var(--primary); letter-spacing: 0.5px;">{{ expense.category }}</div>
+                    </td>
+                    <td style="padding: 16px 24px;">
+                        <span style="font-size: 13px; color: var(--text-secondary);">Bank Transfer</span>
+                    </td>
+                    <td style="padding: 16px 24px; text-align: right; color: var(--danger); font-weight: 800; font-size: 16px;">
+                        ${{ expense.amount }}
+                    </td>
+                    <td style="padding: 16px 24px; text-align: center;">
+                        <button class="btn btn-ghost" style="padding: 4px 10px; font-size: 11px;">Edit</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 100px; text-align: center; color: var(--text-secondary);">
+                        <div style="font-size: 40px; margin-bottom: 20px;">💸</div>
+                        <p>No expenses found.</p>
+                        <a href="{% url 'create_expense' %}" style="color: var(--primary); text-decoration: none;">Add your first expense</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

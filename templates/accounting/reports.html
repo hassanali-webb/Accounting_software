@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | Account Manager Reports{% endblock %}
+{% block breadcrumbs %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="card" style="background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 40px; max-width: 900px; margin: 0 auto; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);">
+    
+    <!-- Branding Watermark Layer -->
+    {% if user.logo %}
+    <div class="report-watermark" style="background-image: url('{{ user.logo.url }}');"></div>
+    {% endif %}
+
+    <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border);">
+        {% if user.logo %}
+            <img src="{{ user.logo.url }}" style="width: 60px; height: 60px; object-fit: contain; border-radius: 8px;">
+        {% endif %}
+        <div>
+            <h2 style="margin: 0; color: var(--primary);">{{ user.username|upper }}</h2>
+            <p style="white-space: pre-line; margin: 5px 0; font-size: 13px; color: var(--text-secondary);">{{ user.business_details }}</p>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 700; color: var(--text-primary);">{{ title }}</h2>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.print()" class="btn-primary" style="padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px;">🖨️ Print</button>
+            <a href="{{ export_url }}" class="btn-logout" style="color: var(--primary); border-color: rgba(59, 130, 246, 0.4); text-transform: uppercase; font-size: 13px; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Export CSV
+            </a>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-primary);">
+            {% if report_type == 'trial_balance' %}
+            <thead style="border-bottom: 2px solid var(--border);">
+                <tr>
+                    <th style="padding: 12px 10px; color: var(--text-secondary); font-weight: 500;">Code</th>
+                    <th style="padding: 12px 10px; color: var(--text-secondary); font-weight: 500;">Account Name</th>
+                    <th style="padding: 12px 10px; text-align: right; color: var(--text-secondary); font-weight: 500;">Debit</th>
+                    <th style="padding: 12px 10px; text-align: right; color: var(--text-secondary); font-weight: 500;">Credit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for acc in accounts %}
+                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03);">
+                    <td style="padding: 14px 10px; color: var(--text-secondary);">{{ acc.code }}</td>
+                    <td style="padding: 14px 10px; font-weight: 500;">{{ acc.name }}</td>
+                    <td style="padding: 14px 10px; text-align: right;">{% if acc.type == 'ASSET' or acc.type == 'EXPENSE' %}${{ acc.current_balance }}{% else %}<span style="color: var(--text-secondary);">-</span>{% endif %}</td>
+                    <td style="padding: 14px 10px; text-align: right;">{% if acc.type == 'LIABILITY' or acc.type == 'EQUITY' or acc.type == 'REVENUE' %}${{ acc.current_balance }}{% else %}<span style="color: var(--text-secondary);">-</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="border-top: 2px solid var(--border); font-weight: bold; font-size: 1.1em; background: rgba(59, 130, 246, 0.05);">
+                    <td colspan="2" style="padding: 16px 10px; text-align: right; color: var(--text-secondary); text-transform: uppercase;">Total Trial Balance:</td>
+                    <td style="padding: 16px 10px; text-align: right; color: var(--primary);">${{ total_debits }}</td>
+                    <td style="padding: 16px 10px; text-align: right; color: var(--primary);">${{ total_credits }}</td>
+                </tr>
+            </tfoot>
+
+            {% elif report_type == 'income_statement' %}
+            <tbody style="font-size: 15px;">
+                <tr style="background: rgba(255,255,255,0.03); font-weight: 600; text-transform: uppercase;"><td colspan="2" style="padding: 14px 10px; color: var(--text-secondary); letter-spacing: 1px;">Revenues</td></tr>
+                {% for acc in revenues %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);"><td style="padding: 12px 10px; padding-left: 30px;">{{ acc.name }}</td><td style="padding: 12px 10px; text-align: right;">${{ acc.current_balance }}</td></tr>
+                {% empty %}
+                <tr><td colspan="2" style="padding: 12px 10px; padding-left: 30px; color: var(--text-secondary); font-style: italic;">No revenue accounts found.</td></tr>
+                {% endfor %}
+                <tr style="border-top: 1px solid var(--border); font-weight: 600;">
+                    <td style="padding: 14px 10px; text-align: right; color: var(--text-secondary);">Total Revenues:</td><td style="padding: 14px 10px; text-align: right; color: var(--success);">${{ total_rev }}</td>
+                </tr>
+
+                <tr style="background: rgba(255,255,255,0.03); font-weight: 600; text-transform: uppercase;"><td colspan="2" style="padding: 14px 10px; margin-top: 20px; color: var(--text-secondary); letter-spacing: 1px;">Expenses</td></tr>
+                {% for acc in expenses %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);"><td style="padding: 12px 10px; padding-left: 30px;">{{ acc.name }}</td><td style="padding: 12px 10px; text-align: right;">${{ acc.current_balance }}</td></tr>
+                {% empty %}
+                <tr><td colspan="2" style="padding: 12px 10px; padding-left: 30px; color: var(--text-secondary); font-style: italic;">No expense accounts found.</td></tr>
+                {% endfor %}
+                <tr style="border-top: 1px solid var(--border); font-weight: 600;">
+                    <td style="padding: 14px 10px; text-align: right; color: var(--text-secondary);">Total Expenses:</td><td style="padding: 14px 10px; text-align: right; color: var(--danger);">${{ total_exp }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr style="border-top: 4px double var(--border); font-weight: 700; font-size: 1.25em; background: rgba(59, 130, 246, 0.05);">
+                    <td style="padding: 20px 10px; text-align: right; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Net Income:</td>
+                    <td style="padding: 20px 10px; text-align: right;" class="{% if net_income >= 0 %}text-success{% else %}text-danger{% endif %}">${{ net_income|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+
+            {% elif report_type == 'balance_sheet' %}
+            <tbody style="font-size: 15px;">
+                <tr style="background: rgba(255,255,255,0.03); font-weight: 600; text-transform: uppercase;"><td colspan="2" style="padding: 14px 10px; color: var(--text-secondary); letter-spacing: 1px;">Assets</td></tr>
+                {% for acc in assets %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);"><td style="padding: 12px 10px; padding-left: 30px;">{{ acc.name }}</td><td style="padding: 12px 10px; text-align: right;">${{ acc.current_balance }}</td></tr>
+                {% endfor %}
+                <tr style="border-top: 1px solid var(--border); font-weight: 600;">
+                    <td style="padding: 14px 10px; text-align: right; color: var(--text-secondary);">Total Assets:</td><td style="padding: 14px 10px; text-align: right; color: var(--primary);">${{ total_assets }}</td>
+                </tr>
+
+                <tr style="background: rgba(255,255,255,0.03); font-weight: 600; text-transform: uppercase;"><td colspan="2" style="padding: 14px 10px; margin-top: 20px; color: var(--text-secondary); letter-spacing: 1px;">Liabilities</td></tr>
+                {% for acc in liabilities %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);"><td style="padding: 12px 10px; padding-left: 30px;">{{ acc.name }}</td><td style="padding: 12px 10px; text-align: right;">${{ acc.current_balance }}</td></tr>
+                {% endfor %}
+                <tr style="border-top: 1px solid var(--border); font-weight: 600;">
+                    <td style="padding: 14px 10px; text-align: right; color: var(--text-secondary);">Total Liabilities:</td><td style="padding: 14px 10px; text-align: right; color: var(--danger);">${{ total_liabilities }}</td>
+                </tr>
+
+                <tr style="background: rgba(255,255,255,0.03); font-weight: 600; text-transform: uppercase;"><td colspan="2" style="padding: 14px 10px; margin-top: 20px; color: var(--text-secondary); letter-spacing: 1px;">Equity</td></tr>
+                {% for acc in equity %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);"><td style="padding: 12px 10px; padding-left: 30px;">{{ acc.name }}</td><td style="padding: 12px 10px; text-align: right;">${{ acc.current_balance }}</td></tr>
+                {% endfor %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);"><td style="padding: 12px 10px; padding-left: 30px;">Retained Earnings (Net Income)</td><td style="padding: 12px 10px; text-align: right;">${{ net_income }}</td></tr>
+                <tr style="border-top: 1px solid var(--border); font-weight: 600;">
+                    <td style="padding: 14px 10px; text-align: right; color: var(--text-secondary);">Total Equity:</td><td style="padding: 14px 10px; text-align: right; color: var(--success);">${{ total_equity|add:net_income }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr style="border-top: 4px double var(--border); font-weight: 700; font-size: 1.25em; background: rgba(59, 130, 246, 0.05);">
+                    <td style="padding: 20px 10px; text-align: right; color: var(--text-secondary); text-transform: uppercase;">Total Equity & Liabilities:</td>
+                    <td style="padding: 20px 10px; text-align: right; color: var(--primary);">${{ total_liabilities_and_equity }}</td>
+                </tr>
+            </tfoot>
+            {% elif report_type == 'equity_statement' %}
+            <tbody style="font-size: 15px;">
+                <tr style="border-bottom: 2px solid var(--border); font-weight: 600;">
+                    <td style="padding: 14px 10px;">Equity Balance (Opening)</td>
+                    <td style="padding: 14px 10px; text-align: right;">${{ total_equity_initial|floatformat:2 }}</td>
+                </tr>
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);">
+                    <td style="padding: 12px 10px; padding-left: 30px;">Add: Net Income for Period</td>
+                    <td style="padding: 12px 10px; text-align: right; color: var(--success);">+ ${{ net_income|floatformat:2 }}</td>
+                </tr>
+                {% for acc in equity_accounts %}
+                <tr style="border-bottom: 1px dotted rgba(255, 255, 255, 0.1);">
+                    <td style="padding: 12px 10px; padding-left: 30px;">{{ acc.name }} Adjustments</td>
+                    <td style="padding: 12px 10px; text-align: right;">$0.00</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="border-top: 4px double var(--border); font-weight: 700; font-size: 1.25em; background: rgba(59, 130, 246, 0.05);">
+                    <td style="padding: 20px 10px; text-align: right; color: var(--text-secondary); text-transform: uppercase;">Closing Equity:</td>
+                    <td style="padding: 20px 10px; text-align: right; color: var(--primary);">${{ total_equity_final|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+            {% endif %}
+</table>
+    </div>
+</div>
+
+<style>
+    .report-watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-30deg);
+        width: 300px;
+        height: 300px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 0;
+    }
+    @media print {
+        body * { visibility: hidden; }
+        .card, .card * { visibility: visible; }
+        .card { 
+            position: absolute; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            padding: 0; 
+            border: none; 
+            box-shadow: none; 
+            background: white !important;
+            color: black !important;
+        }
+        .report-watermark { opacity: 0.1 !important; }
+        .btn-primary, .btn-logout, .topbar, .sidebar { display: none !important; }
+    }
+</style>
+{% endblock %}
